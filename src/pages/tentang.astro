@@ -8,7 +8,19 @@ import site from '../data/site.json';
     <div class="cols" id="isi-tentang"><p class="meta">Memuat…</p></div>
   </div>
   <script>
-    import { muatData, esc, paragraf, pesanGagal } from '../lib/data';
+    import { muatData, esc, paragraf, tebal, pesanGagal } from '../lib/data';
+
+    // Maklumat: baris bernomor ("1. ...") -> daftar dengan indent menggantung, teks rata kiri-kanan.
+    function maklumat(s: string): string {
+      const baris = String(s || '').split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+      if (!baris.some((x) => /^\d+[.)]\s/.test(x))) return paragraf(s);
+      return '<ol class="mk">' + baris.map((x) => {
+        const m = x.match(/^(\d+[.)])\s*(.*)$/);
+        return m
+          ? `<li><span class="no">${esc(m[1])}</span><span class="tk">${tebal(esc(m[2]))}</span></li>`
+          : `<li class="tanpa"><span class="tk">${tebal(esc(x))}</span></li>`;
+      }).join('') + '</ol>';
+    }
 
     const isi = document.getElementById('isi-tentang')!;
     muatData(
@@ -16,9 +28,15 @@ import site from '../data/site.json';
         document.getElementById('judul')!.textContent = `Tentang ${d.situs.singkat}`;
         isi.innerHTML = `
           <div class="card"><h3>Visi</h3>${paragraf(d.situs.tentang.visi)}</div>
-          <div class="card"><h3>Maklumat pelayanan</h3>${paragraf(d.situs.tentang.maklumat)}</div>`;
+          <div class="card"><h3>Maklumat pelayanan</h3>${maklumat(d.situs.tentang.maklumat)}</div>`;
       },
       () => { isi.innerHTML = pesanGagal; },
     );
   </script>
+  <style is:global>
+    .mk { list-style: none; margin: 0; padding: 0; }
+    .mk li { display: grid; grid-template-columns: 1.6em 1fr; column-gap: .25em; margin: 0 0 .35em; }
+    .mk li.tanpa { display: block; }
+    .mk .tk { text-align: justify; text-justify: inter-word; hyphens: auto; }
+  </style>
 </Base>
