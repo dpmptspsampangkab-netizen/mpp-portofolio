@@ -899,3 +899,18 @@ footer.site .sosmed a {
 footer.site .sosmed a:hover { background: #fff; color: var(--green, #1f7a4d); transform: translateY(-2px); }
 footer.site .sosmed a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { footer.site .sosmed a { transition: none; } footer.site .sosmed a:hover { transform: none; } }
+
+/* hasil penilaian: grafik titik (dot-matrix) */
+.hasil .batang {
+  height: 24px; border-radius: 0; overflow: hidden;
+  background: radial-gradient(circle, rgba(0, 0, 0, 0.16) 0 2.6px, transparent 3px) 0 0 / 8px 8px;
+}
+.hasil .batang i {
+  height: 100%; border-radius: 0; background: radial-gradient(circle, currentColor 0 2.6px, transparent 3px) 0 0 / 8px 8px;
+  width: calc(var(--p, 0) * 1%);
+  width: max(var(--m, 0px), round(down, calc(var(--p, 0) * 1%), 8px));
+}
+.hasil .b3 { background-color: transparent; color: #2fb67a; }
+.hasil .b2 { background-color: transparent; color: #7cc94a; }
+.hasil .b1 { background-color: transparent; color: #f0a43a; }
+.hasil .b0 { background-color: transparent; color: #e66a6a; }

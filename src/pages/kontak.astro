@@ -41,7 +41,7 @@ import Base from '../layouts/Base.astro';
         PILIHAN.map((p) => {
           const n = Number(k.sebaran[p.i] || 0);
           const pct = Math.round((n / k.jumlah) * 100);
-          return `<div class="baris"><span>${p.ikon} ${p.nama}</span><div class="batang"><i class="b${p.i}" style="width:${pct}%"></i></div><b>${n.toLocaleString('id-ID')} orang · ${pct}%</b></div>`;
+          return `<div class="baris"><span>${p.ikon} ${p.nama}</span><div class="batang"><i class="b${p.i}" style="--p:${pct};--m:${n > 0 ? 8 : 0}px"></i></div><b>${n.toLocaleString('id-ID')} orang · ${pct}%</b></div>`;
         }).join('');
     };
 
