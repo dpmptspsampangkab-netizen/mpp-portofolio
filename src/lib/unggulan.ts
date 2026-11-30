@@ -26,6 +26,7 @@ function kelompok(d: Data): Grup[] {
 }
 
 let data: Data | null = null;
+const BATAS = 6; // instansi yang tampil sebelum "Lihat semua"
 
 export function tampilUnggulan(d: Data, ikonGedung: string, ikonDok: string): void {
   data = d;
@@ -33,20 +34,24 @@ export function tampilUnggulan(d: Data, ikonGedung: string, ikonDok: string): vo
   const sub = document.getElementById('layanan-sub')!;
 
   // Pilihan disimpan di riwayat browser, jadi tombol "Kembali" dari halaman detail membuka instansi yang sama.
-  const gambar = (diklik: boolean) => {
+  const gambar = (diklik: boolean, animDari = 0) => {
     const grup = kelompok(data!);
     const pilih = grup.find((g) => g.k === history.state?.instansi);
     // Setelah diklik memakai animasi masuk singkat; saat halaman dimuat mengikuti efek gulir.
-    const attr = (j: number) => (diklik ? `class="tile masuk" style="--i:${j}"` : `class="tile" data-g data-gr="1,0.7" style="--i:${j % 3}"`);
+    const attr = (j: number) => (diklik && j >= animDari ? `class="tile masuk" style="--i:${j}"` : `class="tile" data-g data-gr="1,0.7" style="--i:${j % 3}"`);
 
     if (!grup.length) {
       sub.textContent = '';
       wadah.innerHTML = '<p class="meta">Belum ada layanan.</p>';
     } else if (!pilih) {
       sub.textContent = 'Pilih instansi untuk melihat layanan unggulannya.';
-      wadah.innerHTML = grup.map((g, j) =>
+      const semua = !!history.state?.semua;
+      const tampil = semua ? grup : grup.slice(0, BATAS);
+      wadah.innerHTML = tampil.map((g, j) =>
         `<button type="button" ${attr(j)} data-instansi="${esc(g.k)}">${ikonGedung}<span><b>${esc(g.nama)}</b><small>${g.daftar.length} layanan</small></span><i class="panah" aria-hidden="true">›</i></button>`,
-      ).join('');
+      ).join('') + (grup.length > BATAS
+        ? `<button type="button" class="lebih" data-semua aria-expanded="${semua}">${semua ? 'Tampilkan lebih sedikit' : `Lihat semua (${grup.length})`}<i aria-hidden="true">${semua ? '▴' : '▾'}</i></button>`
+        : '');
     } else {
       sub.textContent = 'Klik layanan untuk melihat syarat dan alurnya.';
       wadah.innerHTML =
@@ -58,6 +63,14 @@ export function tampilUnggulan(d: Data, ikonGedung: string, ikonDok: string): vo
   };
 
   wadah.onclick = (e) => {
+    const t = (e.target as HTMLElement).closest<HTMLElement>('button[data-semua]');
+    if (t) {
+      const buka = !history.state?.semua;
+      history.replaceState({ ...history.state, semua: buka }, '');
+      gambar(true, buka ? BATAS : 999);
+      wadah.querySelector<HTMLElement>('[data-semua]')?.focus({ preventScroll: true });
+      return;
+    }
     const b = (e.target as HTMLElement).closest<HTMLElement>('button[data-instansi], button[data-kembali]');
     if (!b) return;
     const sebelum = history.state?.instansi;
