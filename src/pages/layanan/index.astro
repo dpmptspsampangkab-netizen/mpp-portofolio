@@ -28,6 +28,8 @@ import Base from '../../layouts/Base.astro';
     const k = document.getElementById('k') as HTMLSelectElement;
     const list = document.getElementById('list')!;
     const empty = document.getElementById('empty')!;
+    // Kategori awal dari tautan (mis. /layanan?kategori=Pelayanan), dipakai sekali saat data pertama tampil.
+    let awal: string | null = new URLSearchParams(location.search).get('kategori');
 
     const svg = (isi: string, u: number) => `<svg viewBox="0 0 24 24" width="${u}" height="${u}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${isi}</svg>`;
     const DOK = svg('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>', 22);
@@ -63,7 +65,8 @@ import Base from '../../layouts/Base.astro';
       (d) => {
         const urut = [...d.layanan].sort((a, b) => a.nama.localeCompare(b.nama, 'id'));
         const kategori = [...new Set(urut.map((l) => l.kategori))].sort();
-        const dipilih = k.value;
+        const dipilih = k.value || awal || '';
+        awal = null;
         k.innerHTML = '<option value="">Semua kategori</option>' + kategori.map((x) => `<option>${esc(x)}</option>`).join('');
         k.value = dipilih;
         list.innerHTML = urut.map(baris).join('');

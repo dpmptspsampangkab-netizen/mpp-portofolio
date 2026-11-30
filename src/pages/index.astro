@@ -72,7 +72,9 @@ const [dk, db] = bagi(site.daerah);
     if (sisa) atas.push(['Lainnya', sisa]);
     const kolom = atas.map(([k, n], i) => {
       const lebar = Math.max(n, total * 0.12);
-      return `<div class="pill-col" style="flex:${lebar} 1 0"><span class="pill-label">${esc(k)}</span><div class="pill p${i}">${Math.round((n / total) * 100)}%</div></div>`;
+      // Pil bisa diklik: membuka daftar layanan dengan kategori terpilih ("Lainnya" membuka semua layanan).
+      const href = k === 'Lainnya' && sisa ? '/layanan' : `/layanan?kategori=${encodeURIComponent(k)}`;
+      return `<a class="pill-col" href="${href}" style="flex:${lebar} 1 0" aria-label="Lihat layanan: ${esc(k)}"><span class="pill-label">${esc(k)}</span><div class="pill p${i}">${Math.round((n / total) * 100)}%</div></a>`;
     });
     return `<div class="judul">Sebaran layanan per kategori</div><div class="pills">${kolom.join('')}</div>`;
   }
