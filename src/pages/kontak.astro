@@ -38,11 +38,18 @@ import Base from '../layouts/Base.astro';
       if (!k || !k.jumlah) { hasil.innerHTML = '<p class="meta">Belum ada penilaian.</p>'; return; }
       hasil.innerHTML =
         `<h4>Hasil penilaian (${k.jumlah.toLocaleString('id-ID')} orang)</h4>` +
-        PILIHAN.map((p) => {
+        '<div class="kpis">' + PILIHAN.map((p, j) => {
           const n = Number(k.sebaran[p.i] || 0);
           const pct = Math.round((n / k.jumlah) * 100);
-          return `<div class="baris"><span>${p.ikon} ${p.nama}</span><div class="batang"><i class="b${p.i}" style="--p:${pct};--m:${n > 0 ? 8 : 0}px"></i></div><b>${n.toLocaleString('id-ID')} orang · ${pct}%</b></div>`;
-        }).join('');
+          const titik = n > 0 ? Math.max(1, Math.round(pct / 2)) : 0; // 50 titik = 100%
+          const dots = Array.from({ length: 50 }, (_, q) => {
+            const idx = (4 - Math.floor(q / 10)) * 10 + (q % 10); // isi dari baris bawah
+            return idx < titik ? `<i class="on" style="--k:${idx}"></i>` : '<i></i>';
+          }).join('');
+          return `<div class="kpi s${p.i}${j === 0 ? ' k0' : ''}"><b>${pct}<em>%</em></b><span>${p.ikon} ${p.nama}</span>` +
+            `<div class="dots" style="--n:${titik}" role="img" aria-label="${p.nama}: ${pct}%">${dots}</div>` +
+            `<small>${n.toLocaleString('id-ID')} orang · 1 titik = 2%</small></div>`;
+        }).join('') + '</div>';
     };
 
     // Penilaian kepuasan: satu kali per browser per hari; penanda disimpan setelah server membalas sukses.
