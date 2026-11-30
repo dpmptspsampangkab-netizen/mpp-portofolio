@@ -877,3 +877,8 @@ dialog.lb { width: min(94vw, 900px); overflow-y: auto; }
 .lb-thumbs button:hover { opacity: .85; }
 .lb-thumbs button.on { opacity: 1; box-shadow: 0 0 0 2px var(--green); }
 .lb-thumbs img { display: block; width: 64px; height: 48px; max-height: none; object-fit: cover; margin: 0; }
+
+/* Syarat: subjudul tanpa titik (baris berakhiran ":" atau **Judul**) */
+.poin li.sub { padding-left: 0; margin-top: 8px; font-weight: 600; }
+.poin li.sub:first-child { margin-top: 0; }
+.poin li.sub::before { display: none; }

@@ -29,8 +29,10 @@ import Base from '../../layouts/Base.astro';
           });
           return hasil.map((x) => x.html);
         };
+        // Syarat: baris berakhiran ":" atau seluruhnya **Judul** menjadi subjudul tanpa titik.
+        const subjudul = (s: string) => /:\s*$/.test(s) || /^\*\*(?:(?!\*\*).)+\*\*\s*:?$/.test(s);
         const poin = (a: string[], urut: boolean) => a.length
-          ? `<${urut ? 'ol' : 'ul'} class="poin${urut ? ' urut' : ''}">${(urut ? langkah(a) : a.map(tebal)).map((h) => `<li>${h}</li>`).join('')}</${urut ? 'ol' : 'ul'}>`
+          ? `<${urut ? 'ol' : 'ul'} class="poin${urut ? ' urut' : ''}">${(urut ? langkah(a).map((h) => `<li>${h}</li>`) : a.map((x) => `<li${subjudul(x) ? ' class="sub"' : ''}>${tebal(x)}</li>`)).join('')}</${urut ? 'ol' : 'ul'}>`
           : '<p class="meta">Belum diisi.</p>';
         isi.innerHTML = `
           <div class="page-head"><span class="tag">${esc(l.kategori)}</span><h1>${esc(l.nama)}</h1><p>${esc(l.ringkas)}</p></div>
