@@ -26,7 +26,7 @@ function kelompok(d: Data): Grup[] {
 }
 
 let data: Data | null = null;
-const BATAS = 6; // instansi yang tampil sebelum "Lihat semua"
+const BATAS = 4; // instansi yang tampil sebelum "Lihat semua"
 
 export function tampilUnggulan(d: Data, ikonGedung: string, ikonDok: string): void {
   data = d;
